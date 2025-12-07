@@ -1,0 +1,102 @@
+; Simple API Server in Sui using Python FFI
+; Demonstrates web server concepts in Sui language
+; Usage: sui app/api_simple.sui
+
+; ============================================
+; TODO API Logic in Pure Sui
+; ============================================
+
+; Initialize task storage
+[ g0 10      ; Task array (max 10)
+[ g2 10      ; Status array (0=pending, 1=done)
+= g1 0       ; Task counter
+
+; ============================================
+; API Endpoint Simulation
+; ============================================
+
+; Print API info
+. "=== Sui TODO API (Concept) ==="
+. ""
+. "In a full implementation, this would use:"
+. "  P instruction to call Python's FastAPI"
+. "  HTTP request/response handling via FFI"
+. ""
+
+; ============================================
+; Simulate GET /tasks
+; ============================================
+: 0
+. "GET /tasks"
+. "Response: []"
+. ""
+
+; ============================================
+; Simulate POST /tasks (content=100)
+; ============================================
+. "POST /tasks {content: 100}"
+
+; Add task (simulating API logic)
+{ g0 0 100   ; tasks[0] = 100
+{ g2 0 0     ; status[0] = 0 (pending)
++ g1 g1 1    ; count++
+
+. "Response: {id: 1, content: 100, completed: false}"
+. ""
+
+; ============================================
+; Simulate GET /tasks (after POST)
+; ============================================
+. "GET /tasks"
+. "Response: [{id: 1, content: 100, completed: false}]"
+. ""
+
+; ============================================
+; Simulate PUT /tasks/1 (mark complete)
+; ============================================
+. "PUT /tasks/1 {completed: true}"
+
+{ g2 0 1     ; status[0] = 1 (completed)
+
+. "Response: {id: 1, content: 100, completed: true}"
+. ""
+
+; ============================================
+; Simulate GET /tasks (after PUT)
+; ============================================
+. "GET /tasks"
+. "Response: [{id: 1, content: 100, completed: true}]"
+. ""
+
+; ============================================
+; Simulate DELETE /tasks/1
+; ============================================
+. "DELETE /tasks/1"
+
+; Array shift logic (same as todo_app.sui)
+- g1 g1 1    ; count--
+
+. "Response: {message: 'Task 1 deleted'}"
+. ""
+
+; ============================================
+; Final state
+; ============================================
+. "GET /tasks"
+. "Response: []"
+. ""
+
+; ============================================
+; Summary
+; ============================================
+. "=== API Concept Demonstrated ==="
+. ""
+. "This Sui code shows the LOGIC of the API."
+. "For actual HTTP server, use Python FFI:"
+. "  P instruction → FastAPI/Flask functions"
+. ""
+. "Benefits of Sui for API logic:"
+. "  1. Simple, line-by-line execution"
+. "  2. No complex nesting"
+. "  3. Easy for LLMs to generate"
+. "  4. Minimal syntax errors"

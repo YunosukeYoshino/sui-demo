@@ -1,0 +1,212 @@
+; Simple TODO App in Sui
+; Usage: sui todo_app.sui
+; Interactive menu-based task manager
+
+; Initialize: create task array (max 10 tasks)
+[ g0 10
+
+; Initialize task count
+= g1 0
+
+; Initialize status array (0=pending, 1=done)
+[ g2 10
+
+; Main menu loop
+: 0
+. "=== TODO APP ==="
+. "1. Add Task"
+. "2. List Tasks"
+. "3. Complete Task"
+. "4. Delete Task"
+. "5. Exit"
+. "Choice:"
+
+; Get user choice
+, v0
+
+; Check choice
+~ v1 v0 1
+? v1 1
+~ v2 v0 2
+? v2 2
+~ v3 v0 3
+? v3 3
+~ v4 v0 4
+? v4 4
+~ v5 v0 5
+? v5 5
+
+; Invalid choice
+. "Invalid choice!"
+@ 0
+
+; === ADD TASK ===
+: 1
+; Check if array is full
+> v6 g1 9
+? v6 6
+
+. "Enter task (number):"
+, v7
+
+; Store task
+{ g0 g1 v7
+
+; Set status to pending (0)
+{ g2 g1 0
+
+; Increment task count
++ g1 g1 1
+
+. "Task added!"
+@ 0
+
+; Array full message
+: 6
+. "Task list full (max 10)!"
+@ 0
+
+; === LIST TASKS ===
+: 2
+~ v8 g1 0
+? v8 7
+
+. "=== TASKS ==="
+
+; Loop through tasks
+= v9 0
+
+: 8
+< v10 v9 g1
+! v11 v10
+? v11 9
+
+; Print task number
++ v12 v9 1
+. v12
+
+; Get task value
+] v13 g0 v9
+
+; Get status
+] v14 g2 v9
+
+; Check if done
+~ v15 v14 1
+? v15 10
+
+; Pending task
+. "[ ]"
+. v13
+@ 11
+
+; Done task
+: 10
+. "[X]"
+. v13
+
+: 11
+; Increment counter
++ v9 v9 1
+@ 8
+
+; End list loop
+: 9
+@ 0
+
+; No tasks message
+: 7
+. "No tasks yet!"
+@ 0
+
+; === COMPLETE TASK ===
+: 3
+~ v16 g1 0
+? v16 12
+
+. "Task number to complete:"
+, v17
+
+; Convert to array index (1-based to 0-based)
+- v18 v17 1
+
+; Validate index
+< v19 v18 0
+? v19 13
+> v20 v18 g1
+? v20 13
+
+; Mark as complete
+{ g2 v18 1
+
+. "Task completed!"
+@ 0
+
+; Invalid index
+: 13
+. "Invalid task number!"
+@ 0
+
+; No tasks message
+: 12
+. "No tasks to complete!"
+@ 0
+
+; === DELETE TASK ===
+: 4
+~ v21 g1 0
+? v21 14
+
+. "Task number to delete:"
+, v22
+
+; Convert to array index
+- v23 v22 1
+
+; Validate index
+< v24 v23 0
+? v24 15
+> v25 v23 g1
+? v25 15
+
+; Shift all tasks after deleted one
+= v26 v23
+
+: 16
++ v27 v26 1
+< v28 v27 g1
+! v29 v28
+? v29 17
+
+; Copy next task to current position
+] v30 g0 v27
+{ g0 v26 v30
+
+; Copy next status to current position
+] v31 g2 v27
+{ g2 v26 v31
+
+; Increment counter
++ v26 v26 1
+@ 16
+
+: 17
+; Decrement task count
+- g1 g1 1
+
+. "Task deleted!"
+@ 0
+
+; Invalid delete index
+: 15
+. "Invalid task number!"
+@ 0
+
+; No tasks to delete
+: 14
+. "No tasks to delete!"
+@ 0
+
+; === EXIT ===
+: 5
+. "Goodbye!"
